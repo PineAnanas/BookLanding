@@ -6,6 +6,8 @@
  */
 import CaseFile from "../CaseFile.astro";
 import { LOCATIONS, TRANSCRIPT, AUTHOR_FILE } from "../../data/book";
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 ---
 
 <div class="detail" data-detail hidden>
@@ -59,7 +61,7 @@ import { LOCATIONS, TRANSCRIPT, AUTHOR_FILE } from "../../data/book";
             </div>
             <span class="rz-time" data-audio-time>00:00</span>
           </div>
-          <audio data-audio src="/audio/diktofonas.wav" preload="metadata"></audio>
+          <audio data-audio src={`${base}/audio/diktofonas.wav`} preload="metadata"></audio>
         </div>
 
         <div class="transcript" aria-label="Įrašo išrašas">
