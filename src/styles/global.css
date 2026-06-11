@@ -1,0 +1,125 @@
+@import "./tokens.css";
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--room-dark);
+  color: var(--c-text);
+  font-family: var(--c-font-sans);
+  overflow-x: hidden;
+}
+
+/* ============================================================
+   The room: one fluorescent tube and one layer of dust
+   unify everything on the page.
+   ============================================================ */
+
+/* Fluorescent wash — flickers irregularly, like a tube on its
+   way out that nobody has filed the paperwork to replace. */
+.fluoro-wash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  background: radial-gradient(
+    ellipse 90% 55% at 50% -10%,
+    var(--fluoro-warm),
+    transparent 70%
+  );
+  animation: fluoro-flicker 11s steps(1, end) infinite;
+}
+
+.fluoro-tube {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(46vw, 540px);
+  height: 7px;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(#fdfff4, #cfe3b8);
+  box-shadow:
+    0 0 18px 4px rgba(230, 250, 200, 0.5),
+    0 0 70px 22px rgba(220, 240, 190, 0.18);
+  z-index: 41;
+  animation: fluoro-flicker 11s steps(1, end) infinite;
+}
+
+@keyframes fluoro-flicker {
+  0%, 100% { opacity: 1; }
+  7.2% { opacity: 1; }
+  7.4% { opacity: 0.55; }
+  7.6% { opacity: 1; }
+  23% { opacity: 1; }
+  23.2% { opacity: 0.7; }
+  23.5% { opacity: 0.95; }
+  23.7% { opacity: 0.6; }
+  24% { opacity: 1; }
+  61% { opacity: 1; }
+  61.3% { opacity: 0.8; }
+  61.5% { opacity: 1; }
+}
+
+/* Dust / film grain shared by both eras */
+.grain {
+  position: fixed;
+  inset: -50%;
+  width: 200%;
+  height: 200%;
+  pointer-events: none;
+  z-index: 50;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+  animation: grain-shift 0.9s steps(4) infinite;
+}
+
+@keyframes grain-shift {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-2%, 1.5%); }
+  50% { transform: translate(1.5%, -1%); }
+  75% { transform: translate(-1%, -2%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* ============================================================
+   Accessibility
+   ============================================================ */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+}
+
+/* Calmer room for prefers-reduced-motion: the tube holds steady,
+   the dust settles, page turns become crossfades (handled in JS). */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .fluoro-wash,
+  .fluoro-tube {
+    animation: none;
+  }
+  .grain {
+    animation: none;
+  }
+}

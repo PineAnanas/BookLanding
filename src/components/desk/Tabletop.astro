@@ -1,0 +1,624 @@
+---
+/**
+ * The lead investigator's desk, seen from above. Four interactive
+ * props (characters file, locations album, dictaphone, author file)
+ * plus decorative clutter. Parallax look-around, hover tags and the
+ * zoom-in are driven by src/scripts/experience.ts.
+ */
+import StickyNote from "../StickyNote.astro";
+---
+
+<div class="tabletop" data-tabletop>
+  <div class="desk-mat" aria-hidden="true"></div>
+  <div class="light-pool" aria-hidden="true" data-light-pool></div>
+
+  <!-- decorative clutter -->
+  <div class="coffee-ring" aria-hidden="true"></div>
+  <div class="pencil" aria-hidden="true"></div>
+  <div class="decor-note decor-note--a" aria-hidden="true">
+    <StickyNote text="Patikrinti telefono įrašus. 06:50 ar 07:15?? — L." rotate={4} />
+  </div>
+  <div class="decor-note decor-note--b" aria-hidden="true">
+    <StickyNote text="Archyvas vėl neatsako. Trečia savaitė." rotate={-6} />
+  </div>
+
+  <!-- characters case file -->
+  <button
+    class="prop prop--characters"
+    data-item="characters"
+    aria-haspopup="dialog"
+    aria-label="Bylos medžiaga — veikėjai"
+  >
+    <span class="prop-tag">VEIKĖJAI</span>
+    <span class="prop-lift"><span class="folder-top">
+      <span class="folder-tab-notch"></span>
+      <span class="folder-label">
+        <span class="folder-org">LIETUVOS POLICIJA · VRPK</span>
+        <span class="folder-num">BYLA NR. 2014-117-03</span>
+      </span>
+      <span class="folder-stamp">KONFIDENCIALU</span>
+      <span class="folder-papers"></span>
+    </span></span>
+  </button>
+
+  <!-- locations photo album -->
+  <button
+    class="prop prop--album"
+    data-item="album"
+    aria-haspopup="dialog"
+    aria-label="Vietų nuotraukų albumas"
+  >
+    <span class="prop-tag">VIETOS</span>
+    <span class="prop-lift"><span class="album-cover">
+      <span class="album-band"></span>
+      <span class="album-plate">NUOTRAUKOS<br />2014-117-03</span>
+      <span class="album-photo-peek"></span>
+    </span></span>
+  </button>
+
+  <!-- dictaphone + transcript note -->
+  <button
+    class="prop prop--recorder"
+    data-item="recorder"
+    aria-haspopup="dialog"
+    aria-label="Diktofono įrašas su išrašu"
+  >
+    <span class="prop-tag">ĮRAŠAS</span>
+    <span class="prop-lift prop-lift--recorder"><span class="dicta">
+      <span class="dicta-window">
+        <span class="dicta-reel"></span>
+        <span class="dicta-reel"></span>
+      </span>
+      <span class="dicta-buttons">
+        <span class="dicta-btn dicta-btn--rec"></span>
+        <span class="dicta-btn"></span>
+        <span class="dicta-btn"></span>
+      </span>
+      <span class="dicta-grill"></span>
+    </span>
+    <span class="dicta-note">
+      <span class="dicta-note-clip"></span>
+      išrašas —<br />06:50 ar 07:15??
+    </span></span>
+  </button>
+
+  <!-- author personnel file -->
+  <button
+    class="prop prop--author"
+    data-item="author"
+    aria-haspopup="dialog"
+    aria-label="Autoriaus byla"
+  >
+    <span class="prop-tag">AUTORIUS</span>
+    <span class="prop-lift"><span class="envelope">
+      <span class="envelope-string"></span>
+      <span class="envelope-button envelope-button--top"></span>
+      <span class="envelope-button envelope-button--bottom"></span>
+      <span class="envelope-label">AUTORIUS — ASMENS BYLA</span>
+    </span></span>
+  </button>
+</div>
+
+<style>
+  .tabletop {
+    position: absolute;
+    inset: -6%;
+    background:
+      radial-gradient(ellipse 90% 70% at 50% 30%, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.5) 100%),
+      repeating-linear-gradient(
+        97deg,
+        rgba(255, 235, 200, 0.022) 0px,
+        rgba(255, 235, 200, 0.022) 2px,
+        transparent 2px,
+        transparent 26px
+      ),
+      linear-gradient(160deg, var(--desk-top-light) 0%, var(--desk-top) 45%, #241e17 100%);
+    will-change: transform;
+  }
+
+  .desk-mat {
+    position: absolute;
+    left: 18%;
+    top: 14%;
+    width: 64%;
+    height: 70%;
+    border-radius: 10px;
+    background:
+      radial-gradient(ellipse at 40% 30%, rgba(255, 255, 255, 0.05), transparent 70%),
+      linear-gradient(150deg, #2c3a2e, #1f2b22);
+    box-shadow:
+      inset 0 0 0 2px rgba(0, 0, 0, 0.3),
+      inset 0 0 40px rgba(0, 0, 0, 0.35);
+  }
+
+  .light-pool {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      circle 42vmax at var(--mx, 58%) var(--my, 36%),
+      rgba(255, 243, 210, 0.14),
+      rgba(255, 243, 210, 0.04) 45%,
+      transparent 68%
+    );
+  }
+
+  /* ---------- decorative clutter ---------- */
+
+  .coffee-ring {
+    position: absolute;
+    left: 52%;
+    top: 20%;
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    border: 7px solid rgba(108, 74, 28, 0.28);
+    filter: blur(0.6px);
+    transform: rotate(12deg) scaleX(1.06);
+  }
+
+  .pencil {
+    position: absolute;
+    left: 44%;
+    bottom: 24%;
+    width: 150px;
+    height: 7px;
+    transform: rotate(-24deg);
+    border-radius: 4px;
+    background: linear-gradient(
+      90deg,
+      #2e2922 0%,
+      #2e2922 4%,
+      #d8b04a 4%,
+      #d8b04a 88%,
+      #e6cfa0 88%,
+      #e6cfa0 96%,
+      #2e2922 96%
+    );
+    box-shadow: 2px 4px 6px rgba(0, 0, 0, 0.45);
+  }
+
+  .decor-note--a {
+    position: absolute;
+    left: 47%;
+    top: 36%;
+  }
+
+  .decor-note--b {
+    position: absolute;
+    right: 8%;
+    top: 48%;
+  }
+
+  /* ---------- interactive props: shared ---------- */
+
+  /* GSAP animates the .prop button (camera settle), CSS animates the
+     inner .prop-lift on hover — they never share a transform. */
+  .prop {
+    position: absolute;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+  }
+
+  .prop:hover,
+  .prop:focus-visible {
+    z-index: 5;
+  }
+
+  .prop-lift {
+    display: block;
+    transition:
+      transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1),
+      filter 0.3s ease;
+    filter: drop-shadow(5px 9px 10px rgba(0, 0, 0, 0.5));
+  }
+
+  .prop:hover .prop-lift,
+  .prop:focus-visible .prop-lift {
+    transform: translateY(-7px) scale(1.025);
+    filter: drop-shadow(8px 16px 18px rgba(0, 0, 0, 0.55))
+      drop-shadow(0 0 14px rgba(255, 240, 200, 0.18));
+  }
+
+  .prop-lift--recorder {
+    display: flex;
+    align-items: flex-start;
+    gap: 6%;
+  }
+
+  .prop-tag {
+    position: absolute;
+    top: -34px;
+    left: 50%;
+    transform: translateX(-50%) translateY(8px);
+    padding: 5px 12px;
+    font-family: var(--a-font-type);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: var(--a-paper);
+    background: rgba(18, 20, 17, 0.92);
+    border: 1px solid rgba(230, 220, 195, 0.35);
+    border-radius: 3px;
+    opacity: 0;
+    white-space: nowrap;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+    z-index: 6;
+  }
+
+  .prop:hover .prop-tag,
+  .prop:focus-visible .prop-tag {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ---------- characters folder (manila, closed, top view) ---------- */
+
+  .prop--characters {
+    left: 17%;
+    top: 27%;
+    width: clamp(190px, 21vw, 300px);
+  }
+
+  .folder-top {
+    position: relative;
+    display: block;
+    aspect-ratio: 4.4 / 5.4;
+    border-radius: 3px 8px 8px 3px;
+    background:
+      radial-gradient(ellipse at 30% 80%, rgba(90, 65, 20, 0.14), transparent 60%),
+      linear-gradient(168deg, var(--a-manila) 0%, var(--a-manila-deep) 100%);
+    border: 1px solid var(--a-paper-edge);
+    transform: rotate(-3deg);
+  }
+
+  .folder-tab-notch {
+    position: absolute;
+    top: -11px;
+    left: 8%;
+    width: 38%;
+    height: 14px;
+    border-radius: 6px 6px 0 0;
+    background: linear-gradient(var(--a-manila), var(--a-manila-deep));
+    border: 1px solid var(--a-paper-edge);
+    border-bottom: none;
+  }
+
+  .folder-label {
+    display: block;
+    padding: 12% 10% 0;
+    font-family: var(--a-font-type);
+    color: var(--a-ink);
+    text-align: left;
+  }
+
+  .folder-org {
+    display: block;
+    font-size: clamp(8px, 0.85vw, 11px);
+    letter-spacing: 0.12em;
+    color: var(--a-ink-faded);
+  }
+
+  .folder-num {
+    display: block;
+    margin-top: 0.5em;
+    font-size: clamp(12px, 1.3vw, 17px);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+
+  .folder-stamp {
+    position: absolute;
+    bottom: 16%;
+    left: 10%;
+    padding: 0.3em 0.6em;
+    font-family: var(--a-font-type);
+    font-size: clamp(10px, 1vw, 14px);
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--a-stamp);
+    border: 3px double var(--a-stamp);
+    transform: rotate(-8deg);
+    opacity: 0.82;
+  }
+
+  /* sheets peeking out of the closed folder */
+  .folder-papers {
+    position: absolute;
+    right: -7px;
+    top: 7%;
+    width: 10px;
+    height: 86%;
+    border-radius: 0 3px 3px 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      var(--a-paper) 0 6px,
+      var(--a-paper-dark) 6px 8px
+    );
+    border: 1px solid var(--a-paper-edge);
+    z-index: -1;
+  }
+
+  /* ---------- locations album ---------- */
+
+  .prop--album {
+    right: 16%;
+    top: 15%;
+    width: clamp(170px, 17vw, 250px);
+  }
+
+  .album-cover {
+    position: relative;
+    display: block;
+    aspect-ratio: 5 / 6;
+    border-radius: 4px 10px 10px 4px;
+    background:
+      radial-gradient(ellipse at 65% 20%, rgba(255, 255, 255, 0.08), transparent 55%),
+      linear-gradient(155deg, #4a3d30 0%, #34291f 100%);
+    border: 1px solid #1f1812;
+    box-shadow: inset 0 0 0 6px rgba(0, 0, 0, 0.18);
+    transform: rotate(4deg);
+  }
+
+  .album-band {
+    position: absolute;
+    top: 0;
+    right: 14%;
+    width: 7px;
+    height: 100%;
+    background: rgba(10, 8, 6, 0.55);
+  }
+
+  .album-plate {
+    position: absolute;
+    left: 12%;
+    top: 34%;
+    padding: 8px 12px;
+    font-family: var(--a-font-type);
+    font-size: clamp(9px, 0.95vw, 13px);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    line-height: 1.6;
+    color: var(--a-ink);
+    background: linear-gradient(174deg, var(--a-paper), var(--a-paper-dark));
+    border: 1px solid var(--a-paper-edge);
+    transform: rotate(-2deg);
+  }
+
+  /* photo corner sticking out from under the cover */
+  .album-photo-peek {
+    position: absolute;
+    bottom: -10px;
+    left: 9%;
+    width: 44%;
+    height: 26px;
+    background: #ddd6c4;
+    border: 1px solid #b8b09a;
+    transform: rotate(-7deg);
+    z-index: -1;
+  }
+
+  /* ---------- dictaphone + note ---------- */
+
+  .prop--recorder {
+    right: 21%;
+    bottom: 13%;
+    width: clamp(210px, 21vw, 310px);
+  }
+
+  .dicta {
+    position: relative;
+    display: block;
+    width: 56%;
+    aspect-ratio: 3 / 5;
+    border-radius: 12px;
+    background:
+      radial-gradient(ellipse at 30% 12%, rgba(255, 255, 255, 0.18), transparent 45%),
+      linear-gradient(165deg, #8b8d8f 0%, #5e6062 55%, #494b4d 100%);
+    border: 1px solid #36383a;
+    transform: rotate(8deg);
+  }
+
+  .dicta-window {
+    position: absolute;
+    left: 10%;
+    top: 9%;
+    width: 80%;
+    height: 38%;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    border-radius: 6px;
+    background: linear-gradient(#1c1d1e, #2a2b2c);
+    border: 1px solid #141516;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+  }
+
+  .dicta-reel {
+    width: 34%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at center, #0e0f10 0 26%, transparent 26%),
+      repeating-conic-gradient(#3c3e40 0deg 24deg, #2a2b2c 24deg 60deg);
+    border: 2px solid #4a4c4e;
+  }
+
+  .dicta-buttons {
+    position: absolute;
+    left: 12%;
+    top: 54%;
+    width: 76%;
+    display: flex;
+    gap: 10%;
+  }
+
+  .dicta-btn {
+    flex: 1;
+    aspect-ratio: 1.6 / 1;
+    border-radius: 4px;
+    background: linear-gradient(#3f4143, #2c2d2f);
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.5);
+  }
+
+  .dicta-btn--rec {
+    background:
+      radial-gradient(circle at center, #c33 0 32%, transparent 33%),
+      linear-gradient(#3f4143, #2c2d2f);
+  }
+
+  .dicta-grill {
+    position: absolute;
+    left: 18%;
+    bottom: 7%;
+    width: 64%;
+    height: 16%;
+    border-radius: 6px;
+    background: repeating-linear-gradient(
+      to bottom,
+      #38393b 0 3px,
+      #232425 3px 6px
+    );
+  }
+
+  .dicta-note {
+    position: relative;
+    display: block;
+    width: 44%;
+    padding: 24px 10px 14px;
+    font-family: "Segoe Script", "Bradley Hand", cursive;
+    font-size: clamp(11px, 1.05vw, 14px);
+    line-height: 1.5;
+    text-align: center;
+    color: var(--a-stamp-blue);
+    background: linear-gradient(172deg, #f2ead2, #e2d7b8);
+    border: 1px solid var(--a-paper-edge);
+    transform: rotate(-6deg);
+  }
+
+  .dicta-note-clip {
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    width: 16px;
+    height: 26px;
+    transform: translateX(-50%);
+    border: 2.5px solid #888;
+    border-bottom: none;
+    border-radius: 8px 8px 0 0;
+  }
+
+  /* ---------- author envelope ---------- */
+
+  .prop--author {
+    left: 13%;
+    bottom: 12%;
+    width: clamp(160px, 15vw, 230px);
+  }
+
+  .envelope {
+    position: relative;
+    display: block;
+    aspect-ratio: 6 / 4.2;
+    border-radius: 4px;
+    background:
+      radial-gradient(ellipse at 70% 25%, rgba(255, 255, 255, 0.1), transparent 55%),
+      linear-gradient(160deg, #b99a64 0%, #9d8050 100%);
+    border: 1px solid #79633c;
+    transform: rotate(-7deg);
+  }
+
+  .envelope-button {
+    position: absolute;
+    right: 14%;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #8a6f42, #5f4b29);
+    border: 1px solid #463719;
+  }
+
+  .envelope-button--top {
+    top: 18%;
+  }
+
+  .envelope-button--bottom {
+    bottom: 18%;
+  }
+
+  .envelope-string {
+    position: absolute;
+    right: calc(14% + 7px);
+    top: calc(18% + 8px);
+    width: 2px;
+    height: 46%;
+    background: #3d301c;
+    transform: rotate(14deg);
+    transform-origin: top center;
+  }
+
+  .envelope-label {
+    position: absolute;
+    left: 9%;
+    top: 34%;
+    padding: 5px 9px;
+    font-family: var(--a-font-type);
+    font-size: clamp(8px, 0.8vw, 11px);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--a-ink);
+    background: linear-gradient(174deg, var(--a-paper), var(--a-paper-dark));
+    border: 1px solid var(--a-paper-edge);
+    transform: rotate(1.5deg);
+  }
+
+  /* ---------- mobile: tighter 2×2 arrangement ---------- */
+
+  @media (max-width: 760px) {
+    .prop--characters {
+      left: 5%;
+      top: 16%;
+      width: 44vw;
+    }
+
+    .prop--album {
+      right: 5%;
+      top: 18%;
+      width: 38vw;
+    }
+
+    .prop--recorder {
+      right: 4%;
+      bottom: 14%;
+      width: 46vw;
+    }
+
+    .prop--author {
+      left: 6%;
+      bottom: 15%;
+      width: 38vw;
+    }
+
+    .decor-note--a,
+    .decor-note--b,
+    .pencil {
+      display: none;
+    }
+
+    .coffee-ring {
+      left: 40%;
+      top: 46%;
+    }
+
+    /* touch has no hover: keep tags visible as captions */
+    .prop-tag {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      top: auto;
+      bottom: -30px;
+    }
+  }
+</style>

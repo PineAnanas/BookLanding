@@ -1,0 +1,117 @@
+---
+/**
+ * Archive-era prop: a ~2004 4:3 monitor running a green-on-black
+ * records terminal. Decorative — real content lives in the page HTML.
+ */
+---
+
+<aside class="crt" aria-hidden="true">
+  <div class="crt-bezel">
+    <div class="crt-screen">
+      <pre class="crt-text">KARDEX v2.31 — VRPK
+──────────────────────
+&gt; BYLA 2014-117-03
+  BŪSENA: AKTYVI
+  TYRĖJAS: [REDAGUOTA]
+&gt; ĮVYKIS: EISMO ĮVYKIS(?)
+  VIETA: KELIAS A1, 47 KM
+&gt; SUSIJĘ ASMENYS: 4
+──────────────────────
+&gt; _</pre>
+      <div class="crt-scanlines"></div>
+      <div class="crt-glow"></div>
+    </div>
+    <div class="crt-controls">
+      <span class="crt-led"></span>
+      <span class="crt-brand">EMV-1740</span>
+    </div>
+  </div>
+  <div class="crt-foot"></div>
+</aside>
+
+<style>
+  .crt {
+    width: 240px;
+    flex-shrink: 0;
+    filter: drop-shadow(6px 10px 14px rgba(0, 0, 0, 0.55));
+  }
+
+  .crt-bezel {
+    background: linear-gradient(160deg, var(--a-crt-bezel), #a89d82);
+    border-radius: 10px;
+    padding: 14px 14px 8px;
+    border: 1px solid #8f8568;
+  }
+
+  .crt-screen {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: radial-gradient(ellipse at center, #0d1f12 0%, #050b07 85%);
+    border-radius: 6px;
+    border: 2px solid #6f6650;
+    overflow: hidden;
+  }
+
+  .crt-text {
+    margin: 0;
+    padding: 10px;
+    font-family: var(--a-font-type);
+    font-size: 9px;
+    line-height: 1.45;
+    color: var(--a-crt-green);
+    text-shadow: 0 0 4px var(--a-crt-green-dim);
+  }
+
+  .crt-scanlines {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 2px,
+      rgba(0, 0, 0, 0.28) 3px
+    );
+    pointer-events: none;
+  }
+
+  .crt-glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      ellipse at center,
+      rgba(125, 255, 160, 0.08),
+      transparent 70%
+    );
+    pointer-events: none;
+  }
+
+  .crt-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 4px 2px;
+  }
+
+  .crt-led {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #8fde5a;
+    box-shadow: 0 0 5px #8fde5a;
+  }
+
+  .crt-brand {
+    font-family: var(--a-font-sans, sans-serif);
+    font-size: 8px;
+    letter-spacing: 0.18em;
+    color: #6b6450;
+  }
+
+  .crt-foot {
+    width: 40%;
+    height: 16px;
+    margin: 0 auto;
+    background: linear-gradient(#9a8f74, #7a7058);
+    clip-path: polygon(12% 0, 88% 0, 100% 100%, 0 100%);
+  }
+</style>

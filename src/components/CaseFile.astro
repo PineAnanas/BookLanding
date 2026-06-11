@@ -1,0 +1,481 @@
+---
+/**
+ * The open case file: a manila folder with character tabs.
+ * Sheets are stacked in a 3D context; GSAP turns them around the
+ * left binding (rotateY). All prose is real, selectable HTML.
+ */
+
+const characters = [
+  {
+    id: "nasle",
+    tab: "NAŠLĖ",
+    name: "Elena Vasiliauskienė",
+    role: "Velionio sutuoktinė",
+    lines: [
+      "Gim. 1979 m., Kaunas. Pedagogė.",
+      "Apklausta 2014-03-19. Parodymai nuoseklūs.",
+      "Teigia paskutinį kartą vyrą mačiusi 06:40,",
+      "išvykstantį į Vilnių. Neverkia. Fiksuota.",
+    ],
+    margin: "kodėl neklausė, KUR į Vilnių?",
+  },
+  {
+    id: "tyrejas",
+    tab: "TYRĖJAS",
+    name: "Adomas Rimša",
+    role: "Vyr. tyrėjas",
+    lines: [
+      "Tarnyboje nuo 1996 m. Perkeltas iš Vilniaus",
+      "apygardos. Priežastis byloje nenurodyta.",
+      "Pastaba: prašė šios bylos pats.",
+      "Prašymas patenkintas 2014-03-18.",
+    ],
+    margin: "pats paprašė. per greitai.",
+  },
+  {
+    id: "velionis",
+    tab: "VELIONIS",
+    name: "Vytautas Vasiliauskas",
+    role: "Žuvusysis",
+    lines: [
+      "Gim. 1971 m. Statybų įmonės bendrasavininkis.",
+      "Rastas 2014-03-17, kelias A1, 47 km.",
+      "Pirminė išvada — eismo įvykis.",
+      "Stabdymo žymių kelyje nerasta.",
+    ],
+    margin: "žymių NĖRA — nestabdė? nematė? miegojo?",
+  },
+  {
+    id: "liudininkas",
+    tab: "LIUDININKAS",
+    name: "Petras Galdikas",
+    role: "Įvykio liudininkas",
+    lines: [
+      "Gim. 1953 m. Gyvena 2 km nuo įvykio vietos.",
+      "Teigia girdėjęs smūgį apie 07:15.",
+      "Automobilio nematė. Telefono neturi.",
+      "Pakartotinai apklaustas — laikas pasikeitė: 06:50.",
+    ],
+    margin: "25 min skirtumas. kas jam paskambino?",
+  },
+];
+---
+
+<section class="file-scene" aria-label="Bylos medžiaga — veikėjai">
+  <div class="file-perspective">
+    <div class="folder">
+      <!-- Character tabs along the right edge -->
+      <div class="tabs" role="tablist" aria-label="Veikėjai" aria-orientation="vertical">
+        {
+          characters.map((ch, i) => (
+            <button
+              class="tab"
+              role="tab"
+              id={`tab-${ch.id}`}
+              aria-controls={`sheet-${ch.id}`}
+              aria-selected={i === 0 ? "true" : "false"}
+              tabindex={i === 0 ? 0 : -1}
+              data-sheet-target={i + 1}
+              style={`--tab-i: ${i}`}
+            >
+              {ch.tab}
+            </button>
+          ))
+        }
+      </div>
+
+      <!-- Sheet stack: index 0 is the folder cover, 1..n are characters -->
+      <div class="sheets" data-sheet-stack>
+        <div class="sheet sheet--cover" data-sheet="0" aria-hidden="false">
+          <div class="sheet-face sheet-front">
+            <div class="cover-inner">
+              <p class="cover-org">LIETUVOS POLICIJA · VRPK</p>
+              <p class="cover-num">BYLA NR. 2014-117-03</p>
+              <p class="cover-stamp">KONFIDENCIALU</p>
+              <p class="cover-hint" aria-hidden="true">↳ atverskite skirtukais</p>
+              <div class="coffee-ring" aria-hidden="true"></div>
+            </div>
+          </div>
+          <div class="sheet-face sheet-back"></div>
+        </div>
+
+        {
+          characters.map((ch, i) => (
+            <div
+              class="sheet"
+              data-sheet={i + 1}
+              id={`sheet-${ch.id}`}
+              role="tabpanel"
+              aria-labelledby={`tab-${ch.id}`}
+              aria-hidden={i === 0 ? "false" : "true"}
+            >
+              <div class="sheet-face sheet-front">
+                <article class="dossier">
+                  <header class="dossier-head">
+                    <div class="photo-slot" aria-hidden="true">
+                      <span>FOTO</span>
+                    </div>
+                    <div>
+                      <h3 class="dossier-name">{ch.name}</h3>
+                      <p class="dossier-role">{ch.role}</p>
+                    </div>
+                  </header>
+                  <div class="dossier-body">
+                    {ch.lines.map((line) => (
+                      <p class="dossier-line">{line}</p>
+                    ))}
+                  </div>
+                  <p class="dossier-margin" aria-label="Užrašas paraštėje">
+                    {ch.margin}
+                  </p>
+                </article>
+              </div>
+              <div class="sheet-face sheet-back" />
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap } from "gsap";
+
+  const stack = document.querySelector<HTMLElement>("[data-sheet-stack]");
+  const sheets = gsap.utils.toArray<HTMLElement>(".sheet");
+  const tabs = gsap.utils.toArray<HTMLButtonElement>(".tab");
+  const N = sheets.length;
+
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+
+  /** index of the sheet whose front is currently showing */
+  let current = 0;
+  let flipped = sheets.map(() => false);
+
+  function restingZ() {
+    sheets.forEach((sheet, i) => {
+      sheet.style.zIndex = String(flipped[i] ? i + 1 : 2 * N - i);
+    });
+  }
+
+  function syncAria(target: number) {
+    tabs.forEach((tab) => {
+      const t = Number(tab.dataset.sheetTarget);
+      const selected = t === target;
+      tab.setAttribute("aria-selected", String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+    });
+    sheets.forEach((sheet, i) => {
+      sheet.setAttribute("aria-hidden", String(i !== target));
+    });
+  }
+
+  function goTo(target: number) {
+    if (target === current || !stack) return;
+    const duration = reducedMotion ? 0 : 0.55;
+    const tl = gsap.timeline({ onComplete: restingZ });
+    const forward = target > current;
+
+    sheets.forEach((sheet, i) => {
+      const shouldFlip = i < target;
+      if (shouldFlip === flipped[i]) return;
+      flipped[i] = shouldFlip;
+      tl.set(sheet, { zIndex: 3 * N }, forward ? undefined : "<0.06");
+      tl.to(
+        sheet,
+        {
+          rotationY: shouldFlip ? -178 : 0,
+          duration,
+          ease: "power2.inOut",
+        },
+        "<"
+      );
+    });
+
+    current = target;
+    syncAria(target);
+  }
+
+  tabs.forEach((tab) => {
+    tab.addEventListener("click", () =>
+      goTo(Number(tab.dataset.sheetTarget))
+    );
+  });
+
+  /* Roving focus: arrows move between tabs and open that file page */
+  tabs.forEach((tab, i) => {
+    tab.addEventListener("keydown", (e) => {
+      let next = -1;
+      if (e.key === "ArrowDown" || e.key === "ArrowRight") next = (i + 1) % tabs.length;
+      if (e.key === "ArrowUp" || e.key === "ArrowLeft") next = (i - 1 + tabs.length) % tabs.length;
+      if (e.key === "Home") next = 0;
+      if (e.key === "End") next = tabs.length - 1;
+      if (next < 0) return;
+      e.preventDefault();
+      tabs[next].focus();
+      goTo(Number(tabs[next].dataset.sheetTarget));
+    });
+  });
+
+  restingZ();
+</script>
+
+<style>
+  .file-scene {
+    display: flex;
+    justify-content: center;
+  }
+
+  .file-perspective {
+    perspective: 1800px;
+    perspective-origin: 50% 40%;
+  }
+
+  .folder {
+    position: relative;
+    width: min(520px, 86vw);
+  }
+
+  /* ---------- sheet stack ---------- */
+
+  .sheets {
+    position: relative;
+    aspect-ratio: 5 / 6.5;
+    transform-style: preserve-3d;
+  }
+
+  .sheet {
+    position: absolute;
+    inset: 0;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+  }
+
+  .sheet-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 2px 6px 6px 2px;
+    overflow: hidden;
+  }
+
+  .sheet-front {
+    background:
+      radial-gradient(ellipse at 70% 20%, rgba(255, 255, 255, 0.25), transparent 55%),
+      linear-gradient(174deg, var(--a-paper) 0%, var(--a-paper-dark) 100%);
+    border: 1px solid var(--a-paper-edge);
+    box-shadow: inset 0 0 40px rgba(120, 100, 60, 0.18);
+  }
+
+  .sheet-back {
+    transform: rotateY(180deg);
+    background: linear-gradient(186deg, var(--a-paper-dark), #cbbd97);
+    border: 1px solid var(--a-paper-edge);
+  }
+
+  .sheet--cover .sheet-front {
+    background:
+      radial-gradient(ellipse at 30% 80%, rgba(90, 65, 20, 0.12), transparent 60%),
+      linear-gradient(168deg, var(--a-manila) 0%, var(--a-manila-deep) 100%);
+  }
+
+  /* ---------- folder cover ---------- */
+
+  .cover-inner {
+    position: relative;
+    height: 100%;
+    padding: 9% 8%;
+    font-family: var(--a-font-type);
+    color: var(--a-ink);
+  }
+
+  .cover-org {
+    margin: 0 0 0.4em;
+    font-size: clamp(10px, 1.8vw, 13px);
+    letter-spacing: 0.14em;
+    color: var(--a-ink-faded);
+  }
+
+  .cover-num {
+    margin: 0;
+    font-size: clamp(16px, 3.2vw, 24px);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .cover-stamp {
+    display: inline-block;
+    margin-top: 2.2em;
+    padding: 0.35em 0.7em;
+    font-size: clamp(13px, 2.4vw, 18px);
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: var(--a-stamp);
+    border: 3px double var(--a-stamp);
+    transform: rotate(-7deg);
+    opacity: 0.82;
+  }
+
+  .cover-hint {
+    position: absolute;
+    bottom: 8%;
+    right: 9%;
+    font-size: clamp(11px, 1.9vw, 14px);
+    color: var(--a-stamp-blue);
+    font-style: italic;
+  }
+
+  .coffee-ring {
+    position: absolute;
+    top: 12%;
+    right: 10%;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    border: 7px solid rgba(108, 74, 28, 0.22);
+    filter: blur(0.6px);
+    transform: rotate(12deg) scaleX(1.05);
+  }
+
+  /* ---------- dossier pages ---------- */
+
+  .dossier {
+    height: 100%;
+    padding: 8% 9%;
+    font-family: var(--a-font-type);
+    color: var(--a-ink);
+    position: relative;
+  }
+
+  .dossier-head {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    border-bottom: 1px solid var(--a-ink-faded);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+
+  .photo-slot {
+    width: 72px;
+    height: 88px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: #b6ad96;
+    border: 1px solid var(--a-ink-faded);
+    box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.18);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--a-ink-faded);
+  }
+
+  .dossier-name {
+    margin: 0;
+    font-size: clamp(15px, 2.6vw, 20px);
+    letter-spacing: 0.04em;
+  }
+
+  .dossier-role {
+    margin: 0.3em 0 0;
+    font-size: clamp(11px, 1.9vw, 13px);
+    color: var(--a-stamp);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .dossier-line {
+    margin: 0 0 0.55em;
+    font-size: clamp(11px, 2vw, 14px);
+    line-height: 1.5;
+  }
+
+  .dossier-margin {
+    position: absolute;
+    bottom: 7%;
+    left: 9%;
+    right: 9%;
+    margin: 0;
+    font-family: "Segoe Script", "Bradley Hand", cursive;
+    font-size: clamp(12px, 2.2vw, 16px);
+    color: var(--a-stamp-blue);
+    transform: rotate(-1.6deg);
+  }
+
+  /* ---------- character tabs ---------- */
+
+  .tabs {
+    position: absolute;
+    top: 6%;
+    right: 0;
+    transform: translateX(96%);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    z-index: 60;
+  }
+
+  .tab {
+    font-family: var(--a-font-type);
+    font-size: clamp(10px, 1.7vw, 12px);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--a-ink);
+    background: linear-gradient(174deg, var(--a-manila), var(--a-manila-deep));
+    border: 1px solid var(--a-paper-edge);
+    border-left: none;
+    border-radius: 0 6px 6px 0;
+    padding: 10px 12px 10px 9px;
+    cursor: pointer;
+    box-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+    transition: transform 0.15s ease;
+    /* each tab a touch more sun-faded than the one above it */
+    filter: saturate(calc(1 - var(--tab-i) * 0.12));
+  }
+
+  .tab:hover {
+    transform: translateX(4px);
+  }
+
+  .tab[aria-selected="true"] {
+    background: linear-gradient(174deg, #e7d6a6, var(--a-manila));
+    transform: translateX(6px);
+    box-shadow: 4px 4px 9px rgba(0, 0, 0, 0.38);
+  }
+
+  /* ---------- mobile: guided vertical flow ---------- */
+
+  @media (max-width: 760px) {
+    .folder {
+      width: min(440px, 92vw);
+      padding-top: 54px;
+    }
+
+    .tabs {
+      top: 0;
+      right: auto;
+      left: 0;
+      width: 100%;
+      transform: none;
+      flex-direction: row;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .tab {
+      border-left: 1px solid var(--a-paper-edge);
+      border-bottom: none;
+      border-radius: 6px 6px 0 0;
+      white-space: nowrap;
+    }
+
+    .tab[aria-selected="true"],
+    .tab:hover {
+      transform: translateY(-3px);
+    }
+  }
+</style>

@@ -1,0 +1,45 @@
+---
+/**
+ * Current-era prop: a fluorescent post-it slapped on top of the
+ * archive world. Newer than everything around it, already curling.
+ */
+interface Props {
+  text: string;
+  rotate?: number;
+}
+
+const { text, rotate = -3 } = Astro.props;
+---
+
+<aside class="postit" style={`--rot: ${rotate}deg`} aria-hidden="true">
+  <p class="postit-text">{text}</p>
+</aside>
+
+<style>
+  .postit {
+    width: 130px;
+    min-height: 120px;
+    padding: 14px 12px;
+    background: linear-gradient(
+      168deg,
+      var(--c-postit) 0%,
+      var(--c-postit) 78%,
+      #ddd34a 100%
+    );
+    transform: rotate(var(--rot));
+    box-shadow:
+      var(--c-shadow-crisp),
+      4px 14px 10px -8px var(--c-postit-shadow);
+    /* bottom-right corner lifting off */
+    clip-path: polygon(0 0, 100% 0, 100% 88%, 88% 100%, 0 100%);
+  }
+
+  .postit-text {
+    margin: 0;
+    font-family: var(--c-font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: #232015;
+  }
+</style>

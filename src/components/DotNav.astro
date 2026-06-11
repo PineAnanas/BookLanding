@@ -1,0 +1,103 @@
+---
+/**
+ * Sticky-scroll progress dots hugging the right edge of the frame.
+ * Active state and click handling live in src/scripts/experience.ts.
+ */
+const sections = [
+  { id: "virsus", label: "Viršus" },
+  { id: "stalas", label: "Tyrėjo stalas" },
+  { id: "pirkti", label: "Įsigyti" },
+];
+---
+
+<nav class="dot-nav" aria-label="Puslapio sekcijos">
+  {
+    sections.map((s, i) => (
+      <button
+        class="dot"
+        data-dot={s.id}
+        aria-label={s.label}
+        aria-current={i === 0 ? "true" : "false"}
+      >
+        <span class="dot-tip" aria-hidden="true">{s.label}</span>
+      </button>
+    ))
+  }
+</nav>
+
+<style>
+  .dot-nav {
+    position: fixed;
+    right: clamp(12px, 2.4vw, 28px);
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    z-index: 80;
+  }
+
+  .dot {
+    position: relative;
+    width: 12px;
+    height: 12px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1.5px solid var(--c-text-dim);
+    background: transparent;
+    cursor: pointer;
+    transition:
+      background 0.25s ease,
+      border-color 0.25s ease,
+      transform 0.25s ease;
+  }
+
+  .dot:hover {
+    transform: scale(1.25);
+    border-color: var(--c-text);
+  }
+
+  .dot[aria-current="true"] {
+    background: var(--c-text);
+    border-color: var(--c-text);
+  }
+
+  .dot-tip {
+    position: absolute;
+    right: 22px;
+    top: 50%;
+    transform: translateY(-50%) translateX(6px);
+    padding: 4px 10px;
+    font-family: var(--a-font-type);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    color: var(--c-text);
+    background: rgba(20, 22, 26, 0.85);
+    border: 1px solid var(--c-glass-border);
+    border-radius: 4px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .dot:hover .dot-tip,
+  .dot:focus-visible .dot-tip {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
+
+  @media (max-width: 760px) {
+    .dot-nav {
+      right: 10px;
+      gap: 14px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+    }
+    .dot-tip {
+      display: none;
+    }
+  }
+</style>

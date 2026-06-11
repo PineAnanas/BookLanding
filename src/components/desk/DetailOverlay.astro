@@ -1,0 +1,547 @@
+---
+/**
+ * Zoomed-in views of the four desk items. The overlay opens with a
+ * FLIP-style zoom from the clicked prop's position (experience.ts).
+ * Only one panel is visible at a time.
+ */
+import CaseFile from "../CaseFile.astro";
+import { LOCATIONS, TRANSCRIPT, AUTHOR_FILE } from "../../data/book";
+---
+
+<div class="detail" data-detail hidden>
+  <div class="detail-backdrop" data-detail-close></div>
+
+  <div class="detail-stage" data-detail-stage role="dialog" aria-modal="true" aria-label="Bylos detalė">
+    <button class="detail-back" data-detail-close>← Grįžti prie stalo</button>
+
+    <!-- characters: the existing interactive case file -->
+    <div class="detail-panel detail-panel--characters" data-panel="characters" hidden>
+      <CaseFile />
+    </div>
+
+    <!-- locations: evidence photo spread -->
+    <div class="detail-panel" data-panel="album" hidden>
+      <div class="album-spread">
+        <h2 class="panel-heading">VIETOS · FOTOFIKSACIJA</h2>
+        <div class="photo-grid">
+          {
+            LOCATIONS.map((loc, i) => (
+              <figure class="evidence-photo" style={`--rot: ${[-2.5, 1.8, -1.2, 2.6][i]}deg`}>
+                <span class="photo-tape" aria-hidden="true" />
+                <div class={`photo-img photo-img--${loc.scene}`} aria-hidden="true" />
+                <figcaption class="photo-caption">
+                  <strong>{loc.title}</strong>
+                  <span class="photo-note">{loc.note}</span>
+                </figcaption>
+              </figure>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- recorder: playable tape + synced transcript -->
+    <div class="detail-panel" data-panel="recorder" hidden>
+      <div class="recorder-zoom">
+        <div class="recorder-device" data-recorder>
+          <h2 class="panel-heading panel-heading--light">GARSO ĮRAŠAS NR. 7</h2>
+          <div class="rz-window">
+            <span class="rz-reel" data-reel></span>
+            <span class="rz-tape-label">APKLAUSA · 2014-03-20</span>
+            <span class="rz-reel" data-reel></span>
+          </div>
+          <div class="rz-controls">
+            <button class="rz-play" data-audio-toggle aria-label="Groti įrašą">
+              <span class="rz-play-icon" aria-hidden="true"></span>
+            </button>
+            <div class="rz-progress" data-audio-progress>
+              <div class="rz-progress-fill" data-audio-fill></div>
+            </div>
+            <span class="rz-time" data-audio-time>00:00</span>
+          </div>
+          <audio data-audio src="/audio/diktofonas.wav" preload="metadata"></audio>
+        </div>
+
+        <div class="transcript" aria-label="Įrašo išrašas">
+          <p class="transcript-head">IŠRAŠAS (juodraštis)</p>
+          {
+            TRANSCRIPT.map((line) => (
+              <button class="transcript-line" data-cue={line.t}>
+                <span class="transcript-t">
+                  {String(Math.floor(line.t / 60)).padStart(2, "0")}:{String(line.t % 60).padStart(2, "0")}
+                </span>
+                {line.text}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- author: personnel file -->
+    <div class="detail-panel" data-panel="author" hidden>
+      <article class="author-sheet">
+        <h2 class="panel-heading">ASMENS BYLA</h2>
+        <header class="author-head">
+          <div class="author-photo" aria-hidden="true"><span>FOTO</span></div>
+          <div>
+            <h3 class="author-name">{AUTHOR_FILE.name}</h3>
+            <p class="author-role">{AUTHOR_FILE.role}</p>
+          </div>
+        </header>
+        <div class="author-body">
+          {AUTHOR_FILE.lines.map((line) => <p class="author-line">{line}</p>)}
+        </div>
+        <blockquote class="author-quote">{AUTHOR_FILE.quote}</blockquote>
+      </article>
+    </div>
+  </div>
+</div>
+
+<style>
+  .detail {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: grid;
+    place-items: center;
+  }
+
+  /* the class display would otherwise beat the UA [hidden] rule */
+  .detail[hidden] {
+    display: none;
+  }
+
+  .detail-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 9, 11, 0.55);
+    backdrop-filter: blur(2px);
+  }
+
+  .detail-stage {
+    position: relative;
+    max-height: 92vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 56px clamp(16px, 5vw, 72px) 40px;
+    will-change: transform;
+    scrollbar-width: thin;
+  }
+
+  .detail-back {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    margin-bottom: 18px;
+    padding: 9px 16px;
+    font-family: var(--a-font-type);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: var(--c-text);
+    background: rgba(20, 22, 26, 0.92);
+    border: 1px solid var(--c-glass-border);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+
+  .detail-back:hover {
+    transform: translateX(-3px);
+    border-color: var(--c-text-dim);
+  }
+
+  .panel-heading {
+    margin: 0 0 20px;
+    font-family: var(--a-font-type);
+    font-size: clamp(13px, 1.6vw, 16px);
+    font-weight: 700;
+    letter-spacing: 0.26em;
+    color: var(--a-paper);
+  }
+
+  .panel-heading--light {
+    color: #cfd3d6;
+  }
+
+  /* extra right padding so the case file's edge tabs stay in frame */
+  .detail-panel--characters {
+    padding-right: clamp(56px, 8vw, 110px);
+  }
+
+  /* ---------- album panel ---------- */
+
+  .album-spread {
+    width: min(860px, 90vw);
+  }
+
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: clamp(18px, 3vw, 36px);
+  }
+
+  .evidence-photo {
+    position: relative;
+    margin: 0;
+    padding: 12px 12px 14px;
+    background: #ece5d2;
+    border: 1px solid #c9c0a8;
+    box-shadow: 5px 9px 16px rgba(0, 0, 0, 0.5);
+    transform: rotate(var(--rot, 0deg));
+  }
+
+  .photo-tape {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    width: 84px;
+    height: 22px;
+    transform: translateX(-50%) rotate(-2deg);
+    background: rgba(222, 214, 180, 0.65);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  }
+
+  .photo-img {
+    aspect-ratio: 4 / 3;
+    filter: saturate(0.7) contrast(1.05);
+  }
+
+  /* CSS-art evidence scenes — replaced by real photos later */
+  .photo-img--road {
+    background:
+      linear-gradient(transparent 55%, rgba(255, 255, 255, 0.12) 55.5%, transparent 56%),
+      repeating-linear-gradient(
+        87deg,
+        transparent 0 44px,
+        rgba(230, 225, 200, 0.5) 44px 58px,
+        transparent 58px 120px
+      ) 0 78%/100% 5px no-repeat,
+      linear-gradient(#5b6770 0%, #79828a 52%, #3c3f42 53%, #2a2c2e 100%);
+  }
+
+  .photo-img--house {
+    background:
+      linear-gradient(165deg, transparent 38%, #4c4338 38.5%, #4c4338 70%, #332d25 70.5%),
+      radial-gradient(circle at 64% 56%, rgba(255, 226, 150, 0.5) 0 4%, transparent 5%),
+      linear-gradient(#6d747c 0%, #8b9097 60%, #50483c 61%, #3a352c 100%);
+  }
+
+  .photo-img--farm {
+    background:
+      linear-gradient(
+        178deg,
+        transparent 48%,
+        #2f2a22 48.5%,
+        #2f2a22 58%,
+        transparent 58.5%
+      ) 12% 40%/40% 60% no-repeat,
+      conic-gradient(from 240deg at 28% 46%, #443c2e 0 60deg, transparent 60deg) no-repeat,
+      linear-gradient(#7a7f85 0%, #989ca0 55%, #4d4a38 56%, #353226 100%);
+  }
+
+  .photo-img--archive {
+    background:
+      repeating-linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.5) 0 8px,
+        transparent 8px 36px
+      ) 0 0/100% 100%,
+      linear-gradient(90deg, #1d1b18 0%, #57523f 45%, #6a6450 55%, #1d1b18 100%);
+  }
+
+  .photo-caption {
+    margin-top: 10px;
+    font-family: var(--a-font-type);
+    font-size: clamp(11px, 1.2vw, 13px);
+    color: var(--a-ink);
+  }
+
+  .photo-caption strong {
+    display: block;
+    letter-spacing: 0.05em;
+  }
+
+  .photo-note {
+    display: block;
+    margin-top: 4px;
+    font-family: "Segoe Script", "Bradley Hand", cursive;
+    color: var(--a-stamp-blue);
+  }
+
+  /* ---------- recorder panel ---------- */
+
+  .recorder-zoom {
+    display: flex;
+    gap: clamp(20px, 3.5vw, 44px);
+    align-items: flex-start;
+    width: min(900px, 90vw);
+  }
+
+  .recorder-device {
+    flex: 0 0 46%;
+    padding: 22px 22px 26px;
+    border-radius: 16px;
+    background:
+      radial-gradient(ellipse at 28% 8%, rgba(255, 255, 255, 0.16), transparent 45%),
+      linear-gradient(165deg, #84878a 0%, #55585a 55%, #404244 100%);
+    border: 1px solid #303234;
+    box-shadow: 10px 18px 30px rgba(0, 0, 0, 0.55);
+  }
+
+  .rz-window {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px;
+    border-radius: 10px;
+    background: linear-gradient(#191a1b, #262728);
+    border: 1px solid #101112;
+    box-shadow: inset 0 3px 9px rgba(0, 0, 0, 0.65);
+  }
+
+  .rz-reel {
+    width: 64px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at center, #0c0d0e 0 24%, transparent 25%),
+      repeating-conic-gradient(#45474a 0deg 22deg, #2b2c2e 22deg 60deg);
+    border: 3px solid #515356;
+  }
+
+  /* reels spin while audio plays (class toggled in JS) */
+  .rz-reel.is-spinning {
+    animation: reel-spin 1.6s linear infinite;
+  }
+
+  @keyframes reel-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .rz-tape-label {
+    font-family: var(--a-font-type);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: #9aa0a4;
+    writing-mode: initial;
+  }
+
+  .rz-controls {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 20px;
+  }
+
+  .rz-play {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 1px solid #2b2d2f;
+    background: linear-gradient(#3e4042, #28292b);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.5);
+    transition: transform 0.12s ease;
+  }
+
+  .rz-play:hover {
+    transform: scale(1.06);
+  }
+
+  .rz-play-icon {
+    width: 0;
+    height: 0;
+    margin-left: 4px;
+    border-left: 16px solid #d8dcdf;
+    border-top: 10px solid transparent;
+    border-bottom: 10px solid transparent;
+  }
+
+  /* pause state: two bars */
+  .rz-play.is-playing .rz-play-icon {
+    width: 14px;
+    height: 18px;
+    margin-left: 0;
+    border: none;
+    background: linear-gradient(
+      90deg,
+      #d8dcdf 0 5px,
+      transparent 5px 9px,
+      #d8dcdf 9px 14px
+    );
+  }
+
+  .rz-progress {
+    flex: 1;
+    height: 8px;
+    border-radius: 4px;
+    background: #232425;
+    border: 1px solid #161718;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .rz-progress-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #b7682f, #d8893f);
+  }
+
+  .rz-time {
+    font-family: var(--a-font-type);
+    font-size: 12px;
+    color: #b9bfc3;
+    min-width: 44px;
+    text-align: right;
+  }
+
+  .transcript {
+    flex: 1;
+    padding: 20px 22px 24px;
+    background: linear-gradient(174deg, var(--a-paper), var(--a-paper-dark));
+    border: 1px solid var(--a-paper-edge);
+    box-shadow: 8px 14px 24px rgba(0, 0, 0, 0.5);
+    transform: rotate(0.8deg);
+  }
+
+  .transcript-head {
+    margin: 0 0 14px;
+    font-family: var(--a-font-type);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: var(--a-ink-faded);
+    border-bottom: 1px solid var(--a-ink-faded);
+    padding-bottom: 8px;
+  }
+
+  .transcript-line {
+    display: block;
+    width: 100%;
+    margin: 0 0 4px;
+    padding: 7px 9px;
+    font-family: var(--a-font-type);
+    font-size: clamp(12px, 1.25vw, 14px);
+    line-height: 1.5;
+    text-align: left;
+    color: var(--a-ink);
+    background: none;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.18s ease;
+  }
+
+  .transcript-line:hover {
+    background: rgba(120, 95, 45, 0.14);
+  }
+
+  .transcript-line.is-active {
+    background: rgba(147, 57, 44, 0.16);
+    box-shadow: inset 2.5px 0 0 var(--a-stamp);
+  }
+
+  .transcript-t {
+    margin-right: 10px;
+    font-weight: 700;
+    color: var(--a-stamp-blue);
+  }
+
+  /* ---------- author panel ---------- */
+
+  .author-sheet {
+    width: min(560px, 90vw);
+    padding: 28px clamp(20px, 4vw, 40px) 34px;
+    background:
+      radial-gradient(ellipse at 70% 20%, rgba(255, 255, 255, 0.25), transparent 55%),
+      linear-gradient(174deg, var(--a-paper) 0%, var(--a-paper-dark) 100%);
+    border: 1px solid var(--a-paper-edge);
+    box-shadow: 10px 18px 30px rgba(0, 0, 0, 0.55);
+  }
+
+  .author-sheet .panel-heading {
+    color: var(--a-ink-faded);
+  }
+
+  .author-head {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+    border-bottom: 1px solid var(--a-ink-faded);
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+  }
+
+  .author-photo {
+    width: 78px;
+    height: 96px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: #b6ad96;
+    border: 1px solid var(--a-ink-faded);
+    box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.18);
+    font-family: var(--a-font-type);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--a-ink-faded);
+  }
+
+  .author-name {
+    margin: 0;
+    font-family: var(--a-font-type);
+    font-size: clamp(17px, 2.4vw, 22px);
+    color: var(--a-ink);
+  }
+
+  .author-role {
+    margin: 0.3em 0 0;
+    font-family: var(--a-font-type);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--a-stamp);
+  }
+
+  .author-line {
+    margin: 0 0 0.55em;
+    font-family: var(--a-font-type);
+    font-size: clamp(12px, 1.5vw, 14px);
+    line-height: 1.55;
+    color: var(--a-ink);
+  }
+
+  .author-quote {
+    margin: 1.6em 0 0;
+    padding-left: 16px;
+    border-left: 3px solid var(--a-stamp);
+    font-family: var(--a-font-serif);
+    font-style: italic;
+    font-size: clamp(13px, 1.7vw, 16px);
+    line-height: 1.6;
+    color: var(--a-ink);
+  }
+
+  /* ---------- mobile ---------- */
+
+  @media (max-width: 760px) {
+    .photo-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .recorder-zoom {
+      flex-direction: column;
+    }
+
+    .recorder-device {
+      flex: none;
+      width: 100%;
+    }
+  }
+</style>

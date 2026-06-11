@@ -1,0 +1,51 @@
+/* ============================================================
+   Design tokens — two era registers cohabiting one frame.
+   Archive (~2000–2010): warm, faded, paper, institutional.
+   Current (~2020): cooler, cleaner, glassy.
+   Nothing is replaced, only added.
+   ============================================================ */
+
+:root {
+  /* ---------- Archive register (~2000–2010) ---------- */
+  --a-paper: #e6dcc3;
+  --a-paper-dark: #d8cba8;
+  --a-paper-edge: #b8a87f;
+  --a-manila: #d9c490;
+  --a-manila-deep: #c4ab72;
+  --a-ink: #2e2922;
+  --a-ink-faded: #5a5244;
+  --a-stamp: #93392c;
+  --a-stamp-blue: #2f4a6b;
+  --a-inst-green: #45584a;
+  --a-inst-green-deep: #32413a;
+  --a-crt-green: #7dffa0;
+  --a-crt-green-dim: #3f8f55;
+  --a-crt-bezel: #cfc6ad;
+  --a-font-type: "Courier New", "Nimbus Mono PS", monospace;
+  --a-font-serif: Georgia, "Times New Roman", serif;
+
+  /* ---------- Current register (~2020) ---------- */
+  --c-bg: #1b1f24;
+  --c-surface: rgba(255, 255, 255, 0.07);
+  --c-surface-solid: #262c33;
+  --c-text: #e8edf2;
+  --c-text-dim: #9aa6b1;
+  --c-accent: #4da3ff;
+  --c-accent-hot: #ff5c47;
+  --c-postit: #f7ee5a;
+  --c-postit-shadow: rgba(0, 0, 0, 0.35);
+  --c-glass-border: rgba(255, 255, 255, 0.14);
+  --c-shadow-crisp: 0 2px 8px rgba(0, 0, 0, 0.45);
+  --c-font-sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+
+  /* ---------- Shared scene (the room both eras live in) ---------- */
+  --room-dark: #14161a;
+  --desk-top: #3a3128;
+  --desk-top-light: #4a3f33;
+  --fluoro-warm: rgba(232, 244, 212, 0.1);
+  --grain-opacity: 0.07;
+
+  /* ---------- Motion ---------- */
+  --flick-duration: 0.55s;
+  --flick-ease: cubic-bezier(0.45, 0, 0.25, 1);
+}
